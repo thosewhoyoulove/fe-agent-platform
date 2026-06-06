@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+fe-agent-review.md
+fe-agent-findings.json

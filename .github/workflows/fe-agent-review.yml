@@ -1,0 +1,39 @@
+name: Frontend Agent Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+      - run: npm run build
+      - name: Generate frontend agent review
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+        run: |
+          node dist/index.js review \
+            --base origin/${{ github.base_ref }} \
+            --head HEAD \
+            --markdown-out fe-agent-review.md \
+            --json-out fe-agent-findings.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fe-agent-review
+          path: |
+            fe-agent-review.md
+            fe-agent-findings.json
